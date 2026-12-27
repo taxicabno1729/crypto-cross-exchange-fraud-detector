@@ -1,57 +1,83 @@
 # Crypto Cross-Exchange Fraud Detector
 
-A unified fraud detection system for cross-exchange crypto flows across Bybit, Coinbase, Token Terminal, TRM Labs, and Wintermute. Features:
+Heuristic analysis of cross-exchange cryptocurrency flows from transaction CSV data: build a directed wallet graph, flag suspicious patterns, validate risk-score data quality, and explore results in a Streamlit dashboard.
 
-- **Cross-exchange flow ingestion** from Bybit, Coinbase, Token Terminal, TRM Labs, and Wintermute APIs
-- **NetworkX graph** of linked accounts to detect smurfing, wash trading, and bridge-hop patterns
-- **Risk scoring** (0-100) based on flow anomalies, transaction velocity, and wallet behavior
-- **Streamlit dashboard** to visualize risk scores, flagged accounts, and flow patterns
-- **Data validation** with null checks, score range 0-100, uniqueness constraints
-- **CI/CD** with GitHub Actions for testing and Streamlit health checks
+## Features
+
+- **Graph construction** (`src/build_graph.py`) — directed wallet graph from `from_address` / `to_address` columns; smurfing detection (senders with many transactions); wash-trading velocity heuristic (frequent senders); basic risk-score validation
+- **Risk-score validation** (`src/validate_scores.py`) — CLI data-quality checks on risk-score CSVs: score range 0–100, null wallet addresses, uniqueness
+- **Streamlit dashboard** (`app/dashboard.py`) — upload a transaction CSV, build the graph, compute heuristic risk scores (0–100), view score distribution and graph statistics
+- **Notebooks** (`notebooks/`) — exploratory walkthroughs of transaction traversal and graph construction
+- **Tests** — pytest suite covering the graph and validation modules; runs in CI on every push
+
+## Data
+
+`data/sample_data.csv` and `data/sample_scores.csv` are small **synthetic fixtures** with dummy `0x…` addresses and illustrative exchange names. No live exchange APIs are called anywhere in this repo — the `exchange` column is a label only. Point the CLI/dashboard at your own CSV with the same columns to analyze real data.
 
 ## Project Structure
 
 ```
 crypto-cross-exchange-fraud-detector/
 ├── README.md
+├── LICENSE
+├── NOTICE
+├── .gitignore
+├── requirements.txt
+├── data/
+│   ├── sample_data.csv          # synthetic transaction fixture
+│   └── sample_scores.csv        # synthetic risk-score fixture
 ├── notebooks/
-│   ├── walk_transactions.ipynb      # Ingest flow data from exchanges
-│   └── build_graph.ipynb             # Build NetworkX graph of linked accounts
+│   ├── walk_transactions.ipynb
+│   └── build_graph.ipynb
 ├── src/
-│   ├── build_graph.py               # Build network graph from transaction data
-│   └── validate_scores.py           # Data quality validation
+│   ├── build_graph.py           # graph + pattern detection
+│   └── validate_scores.py       # risk-score data quality
 ├── app/
-│   └── dashboard.py                 # Streamlit dashboard app
-├── assets/
-│   └── sample_data.csv             # Sample transaction data for testing
-├── .github/workflows/
-│   └── ci.yml                       # GitHub Actions CI pipeline
-└── README.md
+│   └── dashboard.py             # Streamlit dashboard
+├── tests/
+│   ├── test_build_graph.py
+│   └── test_validate_scores.py
+└── .github/workflows/ci.yml
 ```
 
 ## Quick Start
 
 ```bash
-cd crypto-cross-exchange-fraud-detector
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.build_graph --input assets/sample_data.csv
+```
+
+Build the graph from the sample fixture:
+
+```bash
+python -m src.build_graph --input data/sample_data.csv
+```
+
+Validate risk scores:
+
+```bash
+python -m src.validate_scores --scores data/sample_scores.csv
+```
+
+Run the dashboard:
+
+```bash
 streamlit run app/dashboard.py
+```
+
+Run the tests:
+
+```bash
+pytest -q
 ```
 
 ## Tech Stack
 
-- **Python** (pandas, numpy, networkx, streamlit, requests)
-- **Graph algorithms** (NetworkX for linked account detection)
-- **Streamlit** for interactive dashboard
-- **GitHub Actions** for CI/CD
-- **BigQuery** or **ClickHouse** for large-scale transaction data (future)
-
-## Data Sources
-
-- Public exchange APIs (Bybit, Coinbase, Token Terminal, TRM Labs, Wintermute)
-- Public blockchain data (Etherscan, BscScan, Solana Explorer)
-- Mock transaction datasets for development
+- **Python** 3.10+ (pandas, numpy, networkx, streamlit, plotly)
+- **GitHub Actions** CI (lint, notebook JSON checks, pytest)
+- **pytest** for tests
 
 ## License
 
-MIT
+Apache-2.0 — see [LICENSE](LICENSE). Copyright notice in [NOTICE](NOTICE).
