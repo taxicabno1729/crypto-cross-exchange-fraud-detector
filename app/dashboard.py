@@ -3,7 +3,7 @@
 Streamlit dashboard for cross-exchange crypto fraud detection.
 
 Features:
-- Ingest flow data from Bybit, Coinbase, Token Terminal, TRM Labs, Wintermute
+- Build a directed wallet graph from an uploaded transaction CSV (synthetic fixtures included)
 - View risk scores (0-100) per wallet
 - Visualize NetworkX graph of linked accounts
 - Detect smurfing, wash trading, bridge/mixer flags
@@ -21,7 +21,7 @@ st.set_page_config(
 )
 
 st.title("🛡️ Crypto Cross-Exchange Fraud Detector")
-st.markdown("Cross-exchange flow ingestion and risk scoring across Bybit, Coinbase, Token Terminal, TRM Labs, and Wintermute")
+st.markdown("Directed wallet-graph risk scoring for cross-exchange flow patterns (smurfing, wash-trade)")
 
 # Sidebar
 with st.sidebar:
@@ -84,4 +84,4 @@ else:
     st.caption("Expected columns: `from_address`, `to_address`, `amount_usd`, `timestamp`, `exchange`")
 
 st.markdown("---")
-st.caption("Data based on public exchange APIs. For compliance use cases, consult professional AML/KYT services.")
+st.caption("Runs on a synthetic transaction fixture with dummy addresses; no live exchange APIs are called.")

@@ -2,6 +2,10 @@
 
 Heuristic analysis of cross-exchange cryptocurrency flows from transaction CSV data: build a directed wallet graph, flag suspicious patterns, validate risk-score data quality, and explore results in a Streamlit dashboard.
 
+## Live demo
+
+**[Open the Streamlit demo](https://crypto-cross-exchange-fraud-detector.onrender.com)** — upload `data/sample_data.csv` and click **Run Analysis**. Hosted on Render's free plan, so the first load can take 30–60 s after idle.
+
 ## Features
 
 - **Graph construction** (`src/build_graph.py`) — directed wallet graph from `from_address` / `to_address` columns; smurfing detection (senders with many transactions); wash-trading velocity heuristic (frequent senders); basic risk-score validation
