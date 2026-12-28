@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: crypto-cross-exchange-fraud-detector
+    env: docker
+    repo: https://github.com/taxicabno1729/crypto-cross-exchange-fraud-detector
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: ./
+    plan: free
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
